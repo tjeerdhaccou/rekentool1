@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekentool | CrowdBuilding</title>
+    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;700&family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cb-coral: #FF5C54;
+            --cb-blue: #130F33;
+            --cb-yellow: #FFCA45;
+            --cb-pink: #FFCBE1;
+            --cb-off-white: #F3F0EB;
+            --cb-white: #FFFFFF;
+            --cb-stone: #E5E0D7;
+            --cb-beige: #CBC4B8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--cb-off-white);
+            color: var(--cb-blue);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: var(--cb-coral);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-family: 'Funnel Display', sans-serif;
+            font-weight: 700;
+            color: white;
+            font-size: 24px;
+        }
+
+        h1 {
+            font-family: 'Funnel Display', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--cb-beige);
+            font-size: 16px;
+        }
+
+        /* Progress */
+        .progress-container {
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--cb-stone);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--cb-coral);
+            border-radius: 2px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--cb-beige);
+        }
+
+        /* Steps */
+        .step {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--cb-white);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(19, 15, 51, 0.04);
+        }
+
+        .card-title {
+            font-family: 'Funnel Display', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: var(--cb-beige);
+            margin-bottom: 24px;
+        }
+
+        /* Form Elements */
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--cb-off-white);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            border-color: var(--cb-stone);
+        }
+
+        .option.selected {
+            border-color: var(--cb-coral);
+            background: #FFF5F4;
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            display: none;
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--cb-stone);
+            border-radius: 50%;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option.selected .option-radio {
+            border-color: var(--cb-coral);
+        }
+
+        .option.selected .option-radio::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: var(--cb-coral);
+            border-radius: 50%;
+        }
+
+        .option-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--cb-stone);
+            border-radius: 6px;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option.selected .option-checkbox {
+            border-color: var(--cb-coral);
+            background: var(--cb-coral);
+        }
+
+        .option.selected .option-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-label {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .option-meta {
+            font-size: 13px;
+            color: var(--cb-beige);
+        }
+
+        /* Input fields */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--cb-off-white);
+            border-radius: 12px;
+            padding: 0 16px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--cb-coral);
+            background: white;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 14px 0;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--cb-blue);
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--cb-beige);
+        }
+
+        .input-suffix {
+            font-size: 14px;
+            color: var(--cb-beige);
+            margin-left: 8px;
+        }
+
+        .input-prefix {
+            font-size: 14px;
+            color: var(--cb-beige);
+            margin-right: 8px;
+        }
+
+        /* Shared spaces */
+        .shared-space-item {
+            background: var(--cb-off-white);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .shared-space-item.inactive {
+            opacity: 0.5;
+        }
+
+        .shared-space-toggle {
+            width: 44px;
+            height: 26px;
+            background: var(--cb-stone);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s ease;
+        }
+
+        .shared-space-toggle.active {
+            background: var(--cb-coral);
+        }
+
+        .shared-space-toggle::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .shared-space-toggle.active::after {
+            transform: translateX(18px);
+        }
+
+        .shared-space-info {
+            flex: 1;
+        }
+
+        .shared-space-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .shared-space-price {
+            font-size: 13px;
+            color: var(--cb-beige);
+        }
+
+        .shared-space-input {
+            width: 100px;
+        }
+
+        .shared-space-input input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--cb-stone);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            text-align: right;
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .shared-space-input input:focus {
+            outline: none;
+            border-color: var(--cb-coral);
+        }
+
+        .shared-space-input input:disabled {
+            background: var(--cb-off-white);
+            cursor: not-allowed;
+        }
+
+        /* Select dropdown */
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--cb-off-white);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--cb-blue);
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .select-wrapper select:focus {
+            outline: none;
+            border-color: var(--cb-coral);
+            background: white;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            color: var(--cb-beige);
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: var(--cb-off-white);
+            color: var(--cb-blue);
+        }
+
+        .btn-secondary:hover {
+            background: var(--cb-stone);
+        }
+
+        .btn-primary {
+            background: var(--cb-coral);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #E84C44;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: var(--cb-stone);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Results */
+        .results-card {
+            background: var(--cb-blue);
+            color: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 16px;
+        }
+
+        .results-title {
+            font-family: 'Funnel Display', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .results-subtitle {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 32px;
+        }
+
+        .result-section {
+            margin-bottom: 24px;
+        }
+
+        .result-section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.5;
+            margin-bottom: 12px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .result-value {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .result-total {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+
+        .result-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-total-label {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .result-total-value {
+            font-family: 'Funnel Display', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--cb-coral);
+        }
+
+        .result-per-unit {
+            font-size: 14px;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        /* Summary details */
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .summary-title {
+            font-family: 'Funnel Display', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .summary-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--cb-pink);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            border-bottom: 1px solid var(--cb-off-white);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row-label {
+            color: var(--cb-beige);
+        }
+
+        /* Info box */
+        .info-box {
+            background: var(--cb-pink);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-top: 24px;
+            font-size: 14px;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px 16px 60px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .shared-space-item {
+                flex-wrap: wrap;
+            }
+
+            .shared-space-input {
+                width: 100%;
+                margin-top: 8px;
+            }
+
+            .result-total-value {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">C</div>
+            <h1>Rekentool</h1>
+            <p class="subtitle">Bereken de kosten van jullie project</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressStep">Stap 1 van 8</span>
+                <span id="progressPercent">0%</span>
+            </div>
+        </div>
+
+        <!-- Step 0: Provincie -->
+        <div class="step active" id="step0">
+            <div class="card">
+                <h2 class="card-title">In welke provincie komt jullie project?</h2>
+                <p class="card-description">Selecteer de provincie waar jullie gaan bouwen</p>
+                <div class="input-group">
+                    <div class="select-wrapper">
+                        <select id="provincie" onchange="validateStep()">
+                            <option value="">Selecteer een provincie...</option>
+                            <option value="groningen">Groningen</option>
+                            <option value="friesland">Friesland</option>
+                            <option value="drenthe">Drenthe</option>
+                            <option value="overijssel">Overijssel</option>
+                            <option value="flevoland">Flevoland</option>
+                            <option value="gelderland">Gelderland</option>
+                            <option value="utrecht">Utrecht</option>
+                            <option value="noord-holland">Noord-Holland</option>
+                            <option value="zuid-holland">Zuid-Holland</option>
+                            <option value="zeeland">Zeeland</option>
+                            <option value="noord-brabant">Noord-Brabant</option>
+                            <option value="limburg">Limburg</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-primary" onclick="nextStep()" id="nextBtn0">Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 1: Ontwikkelvorm -->
+        <div class="step" id="step1">
+            <div class="card">
+                <h2 class="card-title">Welke ontwikkelvorm heeft jullie initiatief?</h2>
+                <p class="card-description">Kies de juridische vorm van jullie project</p>
+                <div class="option-group" id="ontwikkelvorm">
+                    <label class="option" onclick="selectOption(this, 'ontwikkelvorm')">
+                        <input type="radio" name="ontwikkelvorm" value="cpo">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">CPO</div>
+                            <div class="option-meta">Collectief Particulier Opdrachtgeverschap</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'ontwikkelvorm')">
+                        <input type="radio" name="ontwikkelvorm" value="wooncooperatie">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Wooncoöperatie</div>
+                            <div class="option-meta">Collectief eigendom via coöperatie</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="nextStep()" id="nextBtn1" disabled>Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Gebouwtype -->
+        <div class="step" id="step2">
+            <div class="card">
+                <h2 class="card-title">Wat voor soort gebouw gaan jullie maken?</h2>
+                <p class="card-description">Kies het type woningen dat jullie willen realiseren</p>
+                <div class="option-group" id="gebouwtype">
+                    <label class="option" onclick="selectOption(this, 'gebouwtype')">
+                        <input type="radio" name="gebouwtype" value="2000">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Losse woningen</div>
+                            <div class="option-meta">€2.000 per m² BVO</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'gebouwtype')">
+                        <input type="radio" name="gebouwtype" value="1700">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Geschakelde / rijtjes woningen</div>
+                            <div class="option-meta">€1.700 per m² BVO</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'gebouwtype')">
+                        <input type="radio" name="gebouwtype" value="1900">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Geclusterde woningen</div>
+                            <div class="option-meta">€1.900 per m² BVO</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'gebouwtype')">
+                        <input type="radio" name="gebouwtype" value="2200">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Gestapelde woningen</div>
+                            <div class="option-meta">€2.200 per m² BVO</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'gebouwtype')">
+                        <input type="radio" name="gebouwtype" value="1000">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Tiny houses</div>
+                            <div class="option-meta">€1.000 per m² BVO</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'gebouwtype')">
+                        <input type="radio" name="gebouwtype" value="2000t">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Transformatie van oud gebouw</div>
+                            <div class="option-meta">€2.000 per m² BVO</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="nextStep()" id="nextBtn2" disabled>Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Oppervlaktes -->
+        <div class="step" id="step3">
+            <div class="card">
+                <h2 class="card-title">Hoeveel en hoe groot?</h2>
+                <p class="card-description">Vul de aantallen en oppervlaktes in</p>
+                <div class="input-group">
+                    <label class="input-label">Aantal woningen in het project</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="aantalWoningen" placeholder="Bijv. 20" min="1" oninput="validateStep()">
+                        <span class="input-suffix">woningen</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Totaal GBO (gebruiksoppervlakte / woonoppervlak)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="gbo" placeholder="Bijv. 2000" min="1" oninput="validateStep()">
+                        <span class="input-suffix">m²</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Totaal BVO (bruto vloer oppervlakte)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="bvo" placeholder="Bijv. 2500" min="1" oninput="validateStep()">
+                        <span class="input-suffix">m²</span>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-title">💡 Tip</div>
+                    BVO is meestal 15-25% groter dan GBO door gemeenschappelijke ruimtes, gangen en wanden.
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="nextStep()" id="nextBtn3" disabled>Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Afwerkingsniveau -->
+        <div class="step" id="step4">
+            <div class="card">
+                <h2 class="card-title">Wat is het afwerkingsniveau?</h2>
+                <p class="card-description">Kies de kwaliteit van de afwerking</p>
+                <div class="option-group" id="afwerking">
+                    <label class="option" onclick="selectOption(this, 'afwerking')">
+                        <input type="radio" name="afwerking" value="0.9">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Zo goedkoop mogelijk</div>
+                            <div class="option-meta">Basis afwerking, prijs × 0,9</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'afwerking')">
+                        <input type="radio" name="afwerking" value="1.0">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Normaal</div>
+                            <div class="option-meta">Standaard afwerking, prijs × 1,0</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'afwerking')">
+                        <input type="radio" name="afwerking" value="1.2">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">High-end</div>
+                            <div class="option-meta">Luxe afwerking, prijs × 1,2</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="nextStep()" id="nextBtn4" disabled>Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Gedeelde ruimtes -->
+        <div class="step" id="step5">
+            <div class="card">
+                <h2 class="card-title">Welke gedeelde ruimtes willen jullie?</h2>
+                <p class="card-description">Zet aan wat jullie willen en vul de oppervlakte in. Dit valt binnen je totale BVO.</p>
+
+                <div class="shared-space-item inactive" data-space="sauna" data-price="1000">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Sauna</div>
+                        <div class="shared-space-price">€1.000 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="dakterras" data-price="500">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Dakterras</div>
+                        <div class="shared-space-price">€500 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="huiskamer" data-price="1200">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Huiskamer</div>
+                        <div class="shared-space-price">€1.200 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="keuken" data-price="1800">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Keuken</div>
+                        <div class="shared-space-price">€1.800 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="zwembad" data-price="3000">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Zwembad</div>
+                        <div class="shared-space-price">€3.000 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="klusruimte" data-price="900">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Klusruimte</div>
+                        <div class="shared-space-price">€900 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="kas" data-price="600">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Kas</div>
+                        <div class="shared-space-price">€600 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="muziekstudio" data-price="1800">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Muziekstudio</div>
+                        <div class="shared-space-price">€1.800 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="kinderspeelruimte" data-price="1000">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Kinderspeelruimte</div>
+                        <div class="shared-space-price">€1.000 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="wasruimte" data-price="800">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Wasruimte</div>
+                        <div class="shared-space-price">€800 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+
+                <div class="shared-space-item inactive" data-space="opslagruimte" data-price="500">
+                    <div class="shared-space-toggle" onclick="toggleSpace(this)"></div>
+                    <div class="shared-space-info">
+                        <div class="shared-space-name">Opslagruimte</div>
+                        <div class="shared-space-price">€500 per m²</div>
+                    </div>
+                    <div class="shared-space-input">
+                        <input type="number" placeholder="m²" disabled oninput="validateStep()">
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="nextStep()">Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 6: Parkeren -->
+        <div class="step" id="step6">
+            <div class="card">
+                <h2 class="card-title">Parkeervoorziening</h2>
+                <p class="card-description">Kies het type parkeren en het aantal plekken</p>
+                <div class="option-group" id="parkeren" style="margin-bottom: 24px;">
+                    <label class="option" onclick="selectOption(this, 'parkeren')">
+                        <input type="radio" name="parkeren" value="1600">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Parkeerkelder</div>
+                            <div class="option-meta">€1.600 per m²</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'parkeren')">
+                        <input type="radio" name="parkeren" value="1000">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Los parkeergebouw overdekt simpel</div>
+                            <div class="option-meta">€1.000 per m²</div>
+                        </div>
+                    </label>
+                    <label class="option" onclick="selectOption(this, 'parkeren')">
+                        <input type="radio" name="parkeren" value="400">
+                        <div class="option-radio"></div>
+                        <div class="option-content">
+                            <div class="option-label">Straat parkeren</div>
+                            <div class="option-meta">€400 per m²</div>
+                        </div>
+                    </label>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Hoeveel auto's moeten hier parkeren?</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="aantalAutos" placeholder="Bijv. 15" min="0" oninput="validateStep()">
+                        <span class="input-suffix">auto's</span>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-title">📐 Berekening</div>
+                    Totaal m² parkeren = aantal auto's × 25 m² per plek
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="nextStep()" id="nextBtn6" disabled>Volgende</button>
+            </div>
+        </div>
+
+        <!-- Step 7: Grondkosten -->
+        <div class="step" id="step7">
+            <div class="card">
+                <h2 class="card-title">Grondkosten</h2>
+                <p class="card-description">Vul de kosten in die van toepassing zijn</p>
+                <div class="input-group">
+                    <label class="input-label">Erfpacht (afkoopsom of contante waarde)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">€</span>
+                        <input type="number" id="erfpacht" placeholder="0" min="0" oninput="validateStep()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Aankoop grond</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">€</span>
+                        <input type="number" id="aankoopGrond" placeholder="0" min="0" oninput="validateStep()">
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">Terug</button>
+                <button class="btn btn-primary" onclick="calculateAndShowResults()">Bereken kosten</button>
+            </div>
+        </div>
+
+        <!-- Step 8: Results -->
+        <div class="step" id="step8">
+            <div class="results-card">
+                <h2 class="results-title">STIKO Kostenoverzicht</h2>
+                <p class="results-subtitle">Standaard Investeringskosten Opdrachtgever</p>
+
+                <div class="result-section">
+                    <div class="result-section-title">Grondkosten</div>
+                    <div class="result-row">
+                        <span class="result-label">Erfpacht</span>
+                        <span class="result-value" id="resultErfpacht">€0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Aankoop grond</span>
+                        <span class="result-value" id="resultAankoopGrond">€0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label"><strong>Subtotaal grondkosten</strong></span>
+                        <span class="result-value" id="resultGrondTotaal">€0</span>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-section-title">Bouwkosten</div>
+                    <div class="result-row">
+                        <span class="result-label">Gebouw (BVO)</span>
+                        <span class="result-value" id="resultGebouw">€0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Gedeelde ruimtes (meerprijs)</span>
+                        <span class="result-value" id="resultGedeeld">€0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Parkeervoorziening</span>
+                        <span class="result-value" id="resultParkeren">€0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label"><strong>Subtotaal bouwkosten</strong></span>
+                        <span class="result-value" id="resultBouwTotaal">€0</span>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-section-title">Bijkomende kosten</div>
+                    <div class="result-row">
+                        <span class="result-label">Advieskosten (12%)</span>
+                        <span class="result-value" id="resultAdvies">€0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Bijkomende kosten (8%)</span>
+                        <span class="result-value" id="resultBijkomend">€0</span>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-section-title">BTW</div>
+                    <div class="result-row">
+                        <span class="result-label">BTW 21%</span>
+                        <span class="result-value" id="resultBTW">€0</span>
+                    </div>
+                </div>
+
+                <div class="result-total">
+                    <div class="result-total-row">
+                        <span class="result-total-label">Totale investering</span>
+                        <span class="result-total-value" id="resultTotaal">€0</span>
+                    </div>
+                    <div class="result-per-unit" id="resultPerWoning">€0 per woning</div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-title">
+                    <div class="summary-icon">🏠</div>
+                    Projectgegevens
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Provincie</span>
+                    <span id="summaryProvincie">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Ontwikkelvorm</span>
+                    <span id="summaryOntwikkelvorm">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Type gebouw</span>
+                    <span id="summaryGebouwtype">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Aantal woningen</span>
+                    <span id="summaryAantal">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">GBO totaal</span>
+                    <span id="summaryGBO">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">BVO totaal</span>
+                    <span id="summaryBVO">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Afwerkingsniveau</span>
+                    <span id="summaryAfwerking">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-row-label">Parkeerplekken</span>
+                    <span id="summaryParkeren">-</span>
+                </div>
+            </div>
+
+            <div class="info-box" style="background: var(--cb-yellow);">
+                <div class="info-box-title">⚠️ Disclaimer</div>
+                Dit is een indicatieve berekening. Werkelijke kosten kunnen afwijken afhankelijk van locatie, marktomstandigheden en specifieke projecteisen. Neem contact op met CrowdBuilding voor een nauwkeurige projectbegroting.
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="resetForm()">Opnieuw beginnen</button>
+                <button class="btn btn-primary" onclick="window.print()">Afdrukken</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 8;
+
+        function updateProgress() {
+            const progress = (currentStep / (totalSteps - 1)) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressStep').textContent = `Stap ${currentStep + 1} van ${totalSteps}`;
+            document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            currentStep = step;
+            updateProgress();
+            validateStep();
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps - 1) {
+                showStep(currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                showStep(currentStep - 1);
+            }
+        }
+
+        function selectOption(element, group) {
+            const parent = element.closest('.option-group');
+            parent.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+            validateStep();
+        }
+
+        function toggleSpace(toggle) {
+            const item = toggle.closest('.shared-space-item');
+            const input = item.querySelector('input');
+            const isActive = toggle.classList.toggle('active');
+            item.classList.toggle('inactive', !isActive);
+            input.disabled = !isActive;
+            if (!isActive) {
+                input.value = '';
+            }
+        }
+
+        function validateStep() {
+            let isValid = false;
+
+            switch(currentStep) {
+                case 0:
+                    isValid = document.getElementById('provincie').value !== '';
+                    break;
+                case 1:
+                    isValid = document.querySelector('input[name="ontwikkelvorm"]:checked') !== null;
+                    break;
+                case 2:
+                    isValid = document.querySelector('input[name="gebouwtype"]:checked') !== null;
+                    break;
+                case 3:
+                    const woningen = document.getElementById('aantalWoningen').value;
+                    const gbo = document.getElementById('gbo').value;
+                    const bvo = document.getElementById('bvo').value;
+                    isValid = woningen > 0 && gbo > 0 && bvo > 0;
+                    break;
+                case 4:
+                    isValid = document.querySelector('input[name="afwerking"]:checked') !== null;
+                    break;
+                case 5:
+                    isValid = true; // Optional step
+                    break;
+                case 6:
+                    const parkeren = document.querySelector('input[name="parkeren"]:checked');
+                    const autos = document.getElementById('aantalAutos').value;
+                    isValid = parkeren !== null && autos !== '' && autos >= 0;
+                    break;
+                case 7:
+                    isValid = true; // Can be 0
+                    break;
+            }
+
+            const nextBtn = document.getElementById('nextBtn' + currentStep);
+            if (nextBtn) {
+                nextBtn.disabled = !isValid;
+            }
+        }
+
+        function formatCurrency(amount) {
+            return '€' + Math.round(amount).toLocaleString('nl-NL');
+        }
+
+        function getGebouwtypeLabel(value) {
+            const labels = {
+                '2000': 'Losse woningen',
+                '1700': 'Geschakelde/rijtjeswoningen',
+                '1900': 'Geclusterde woningen',
+                '2200': 'Gestapelde woningen',
+                '1000': 'Tiny houses',
+                '2000t': 'Transformatie'
+            };
+            return labels[value] || '-';
+        }
+
+        function getAfwerkingLabel(value) {
+            const labels = {
+                '0.9': 'Goedkoop',
+                '1.0': 'Normaal',
+                '1.2': 'High-end'
+            };
+            return labels[value] || '-';
+        }
+
+        function getParkerenLabel(value) {
+            const labels = {
+                '1600': 'Parkeerkelder',
+                '1000': 'Overdekt gebouw',
+                '400': 'Straat parkeren'
+            };
+            return labels[value] || '-';
+        }
+
+        function calculateAndShowResults() {
+            // Get all values
+            const provincie = document.getElementById('provincie').value;
+            const ontwikkelvorm = document.querySelector('input[name="ontwikkelvorm"]:checked').value;
+            const gebouwtypeValue = document.querySelector('input[name="gebouwtype"]:checked').value;
+            const gebouwtypePrijs = gebouwtypeValue === '2000t' ? 2000 : parseInt(gebouwtypeValue);
+            const aantalWoningen = parseInt(document.getElementById('aantalWoningen').value);
+            const gbo = parseInt(document.getElementById('gbo').value);
+            const bvo = parseInt(document.getElementById('bvo').value);
+            const afwerking = parseFloat(document.querySelector('input[name="afwerking"]:checked').value);
+            const parkerenPrijs = parseInt(document.querySelector('input[name="parkeren"]:checked').value);
+            const aantalAutos = parseInt(document.getElementById('aantalAutos').value) || 0;
+            const erfpacht = parseFloat(document.getElementById('erfpacht').value) || 0;
+            const aankoopGrond = parseFloat(document.getElementById('aankoopGrond').value) || 0;
+
+            // Calculate shared spaces extra cost
+            let gedeeldeRuimtesKosten = 0;
+            document.querySelectorAll('.shared-space-item').forEach(item => {
+                const toggle = item.querySelector('.shared-space-toggle');
+                if (toggle.classList.contains('active')) {
+                    const m2 = parseFloat(item.querySelector('input').value) || 0;
+                    const prijs = parseInt(item.dataset.price);
+                    // Extra cost is the difference between shared space price and base building price
+                    const extraPrijs = prijs - gebouwtypePrijs;
+                    if (extraPrijs > 0) {
+                        gedeeldeRuimtesKosten += m2 * extraPrijs;
+                    }
+                }
+            });
+
+            // Calculate costs
+            const gebouwKosten = bvo * gebouwtypePrijs * afwerking;
+            const parkeerM2 = aantalAutos * 25;
+            const parkeerKosten = parkeerM2 * parkerenPrijs;
+
+            const bouwkostenTotaal = gebouwKosten + gedeeldeRuimtesKosten + parkeerKosten;
+            const grondkostenTotaal = erfpacht + aankoopGrond;
+
+            const advieskosten = bouwkostenTotaal * 0.12;
+            const bijkomendeKosten = bouwkostenTotaal * 0.08;
+
+            const subtotaalVoorBTW = bouwkostenTotaal + advieskosten + bijkomendeKosten;
+            const btw = subtotaalVoorBTW * 0.21;
+
+            const totaal = grondkostenTotaal + subtotaalVoorBTW + btw;
+            const perWoning = totaal / aantalWoningen;
+
+            // Update results
+            document.getElementById('resultErfpacht').textContent = formatCurrency(erfpacht);
+            document.getElementById('resultAankoopGrond').textContent = formatCurrency(aankoopGrond);
+            document.getElementById('resultGrondTotaal').textContent = formatCurrency(grondkostenTotaal);
+
+            document.getElementById('resultGebouw').textContent = formatCurrency(gebouwKosten);
+            document.getElementById('resultGedeeld').textContent = formatCurrency(gedeeldeRuimtesKosten);
+            document.getElementById('resultParkeren').textContent = formatCurrency(parkeerKosten);
+            document.getElementById('resultBouwTotaal').textContent = formatCurrency(bouwkostenTotaal);
+
+            document.getElementById('resultAdvies').textContent = formatCurrency(advieskosten);
+            document.getElementById('resultBijkomend').textContent = formatCurrency(bijkomendeKosten);
+            document.getElementById('resultBTW').textContent = formatCurrency(btw);
+
+            document.getElementById('resultTotaal').textContent = formatCurrency(totaal);
+            document.getElementById('resultPerWoning').textContent = formatCurrency(perWoning) + ' per woning';
+
+            // Update summary
+            document.getElementById('summaryProvincie').textContent = provincie.charAt(0).toUpperCase() + provincie.slice(1).replace('-', ' ');
+            document.getElementById('summaryOntwikkelvorm').textContent = ontwikkelvorm === 'cpo' ? 'CPO' : 'Wooncoöperatie';
+            document.getElementById('summaryGebouwtype').textContent = getGebouwtypeLabel(gebouwtypeValue);
+            document.getElementById('summaryAantal').textContent = aantalWoningen;
+            document.getElementById('summaryGBO').textContent = gbo.toLocaleString('nl-NL') + ' m²';
+            document.getElementById('summaryBVO').textContent = bvo.toLocaleString('nl-NL') + ' m²';
+            document.getElementById('summaryAfwerking').textContent = getAfwerkingLabel(afwerking.toString());
+            document.getElementById('summaryParkeren').textContent = aantalAutos + ' (' + getParkerenLabel(parkerenPrijs.toString()) + ')';
+
+            showStep(8);
+        }
+
+        function resetForm() {
+            // Reset all form fields
+            document.getElementById('provincie').value = '';
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            document.querySelectorAll('input[type="number"]').forEach(i => i.value = '');
+            document.querySelectorAll('.shared-space-toggle').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.shared-space-item').forEach(i => i.classList.add('inactive'));
+            document.querySelectorAll('.shared-space-item input').forEach(i => i.disabled = true);
+
+            showStep(0);
+        }
+
+        // Initialize
+        updateProgress();
+        validateStep();
+    </script>
+</body>
+</html>
